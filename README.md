@@ -1,39 +1,25 @@
 # FastAPI configuration example
 
-A small exercise from a TestDriven course on FastAPI and Docker. The application has one endpoint, `GET /ping`, which returns a greeting and two settings. It runs directly with Uvicorn. This checkout contains the Python service and pinned dependencies. Docker files and a test suite are absent.
+This TestDriven course exercise shows Python developers how a FastAPI endpoint gets configuration from the environment. It has one application endpoint, `GET /ping`. The response combines a fixed greeting with the settings the server is actually using, so you can compare two runs without changing the handler.
 
-## Run the service
+![Swagger UI shows HTTP 200 with the ping response, dev environment and false testing flag.](docs/screenshots/ping.png)
 
-Use Python 3.12. From the repository root, create a virtual environment and activate it.
+## Read the settings through the API
 
-```sh
-python -m venv .venv
+Open `/docs` and execute **GET /ping** in Swagger UI, or request `/ping` directly. With the default settings the server returns HTTP 200 and this JSON body.
+
+```json
+{"ping":"pong!","environment":"dev","testing":false}
 ```
 
-On macOS or Linux, run `source .venv/bin/activate`. In Windows PowerShell, run `.\.venv\Scripts\Activate.ps1`. Then start the server from `project`, where Python can import the `app` package.
+Set `ENVIRONMENT=staging` and `TESTING=true` in the server's environment and restart it. The same request now returns `"environment":"staging"` and `"testing":true`. Pydantic Settings reads the variables and converts the testing flag to a Boolean. FastAPI supplies the cached settings object to the route through `Depends`. Uvicorn serves the application. The exercise runs directly in Python. The repository contains the service and its pinned dependencies. [Settings class](project/app/config.py) · [Route](project/app/main.py)
+
+## Run locally
+
+In an activated Python 3.12 environment, run the following from the repository root, then open [Swagger UI](http://127.0.0.1:8000/docs).
 
 ```sh
 cd project
 python -m pip install -r requirements.txt
 python -m uvicorn app.main:app --reload
 ```
-
-Open [the ping endpoint](http://127.0.0.1:8000/ping) or send a request from another terminal.
-
-```sh
-curl http://127.0.0.1:8000/ping
-```
-
-```json
-{"ping":"pong!","environment":"dev","testing":false}
-```
-
-![Swagger UI showing HTTP 200 and a JSON response with environment dev and testing false.](docs/screenshots/ping.png)
-
-*Swagger UI after executing `GET /ping`. The example server used port 18752. Uvicorn uses port 8000 by default.*
-
-## Try a different environment
-
-Stop Uvicorn with Ctrl+C. Set the environment variables `ENVIRONMENT` to `staging` and `TESTING` to `true` in the terminal where you start the server. Restart it and request `/ping` again. The JSON should now contain `"environment":"staging"` and `"testing":true`.
-
-[The route](project/app/main.py) gets its settings through a FastAPI dependency. [The settings class](project/app/config.py) reads the environment and caches the result for the process. To try the same request interactively, open [Swagger UI](http://127.0.0.1:8000/docs).
